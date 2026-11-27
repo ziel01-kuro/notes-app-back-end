@@ -1,0 +1,12 @@
+name: Notes API Test
+values:
+  - key: noteId
+    value: ''
+  - key: address
+    value: 'http://localhost:3000'
+  - key: aws-address
+    value: 'http://3.26.200.206:3000'
+  - key: badNotePayloads
+    value: ''
+  - key: currentBadNotePayload
+    value: ''

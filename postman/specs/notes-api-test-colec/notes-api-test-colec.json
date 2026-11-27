@@ -1,0 +1,112 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "notes-api-test-colec",
+    "version": "1.0.0",
+    "description": ""
+  },
+  "servers": [
+    {
+      "url": "http://3.26.200.206:3000"
+    }
+  ],
+  "paths": {
+    "/notes": {
+      "post": {
+        "summary": "Adding Notes",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "body": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "title": "AWS KONTOL",
+                "tags": [
+                  "awskontol",
+                  "awsngentot"
+                ],
+                "body": "betapa kontolnya aws dkk dengan tutorial kontolnya itu"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Getting Notes",
+        "responses": {}
+      }
+    },
+    "/notes/{noteId}": {
+      "get": {
+        "summary": "Getting Specified Note",
+        "responses": {}
+      },
+      "parameters": [
+        {
+          "name": "noteId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "example": "{{noteId}}"
+        }
+      ],
+      "put": {
+        "summary": "Update Notes",
+        "responses": {},
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "body": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "title": "AWS TETEP KONMTOL",
+                "tags": [
+                  "Android",
+                  "Web"
+                ],
+                "body": "Isi dari Catatan A ADALAH AWS KINTOL"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Note",
+        "responses": {}
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+$kind: collection
+auth:
+  - id: d95a3821-7ade-4c5c-a91a-e39af46f525a
+    type: noauth
+    name: No Auth
+  - id: 772136bb-ab7d-4b32-8add-94f02a4c4951
+    type: apikey
+    name: API Key

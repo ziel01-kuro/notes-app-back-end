@@ -1,19 +1,9 @@
-import e from "express";
-import routes from "./routes.js"
-import cors from 'cors';
+import server from './server/index.js';
 
-const app = e();
 const port = process.env.PORT || 3000;
 const host = process.env.NODE_ENV !== 'production' ? 'localhost' : '0.0.0.0';
 
-app.use(cors({
-    origin: '*'
-}));
-
-app.use(e.json());
-app.use('/', routes)
-
-app.listen(port, () => {
+server.listen(port, () => {
     console.log(`Server running at http://${host}:${port}`)
 });
 

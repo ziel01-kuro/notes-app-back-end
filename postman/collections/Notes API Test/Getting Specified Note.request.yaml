@@ -1,0 +1,106 @@
+$kind: http-request
+url: " {{address}}/notes/{{noteId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: "pm.test('response status code should have 200 value', () => {\r
+
+      \  pm.response.to.have.status(200);\r
+
+      }); \r
+
+      \r
+
+      pm.test('response Content-Type header should have application/json value', () => {\r
+
+      \   pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r
+
+      });\r
+
+      \r
+
+      pm.test('response body should be an object', () => {\r
+
+      \  const responseJson = pm.response.json();\r
+
+      \  pm.expect(responseJson).to.be.an('object');\r
+
+      });\r
+
+      \r
+
+      pm.test('response body should have the correct property and value', () => {\r
+
+      \  const responseJson = pm.response.json();\r
+
+      \  pm.expect(responseJson).to.have.ownProperty('status');\r
+
+      \  pm.expect(responseJson.status).to.equals('success');\r
+
+      \  pm.expect(responseJson).to.have.ownProperty('data');\r
+
+      \  pm.expect(responseJson.data).to.be.an('object');\r
+
+      });\r
+
+      \r
+
+      pm.test('response body data should contain note object', () => {\r
+
+      \  const responseJson = pm.response.json();\r
+
+      \  const { data } = responseJson;\r
+
+      \  pm.expect(data).to.have.ownProperty('note');\r
+
+      \  pm.expect(data).to.be.an('object');\r
+
+      });\r
+
+      \r
+
+      pm.test('note object should contain correct value for id, title, body, and tags property', () => {\r
+
+      \  const responseJson = pm.response.json();\r
+
+      \  const { data: { note } } = responseJson;\r
+
+      \r
+
+      \  const expectedId = pm.environment.get('noteId');\r
+
+      \  const expectedTitle = 'AWS KONTOL';\r
+
+      \  const expectedTags = ['awskontol', 'awsngentot'];\r
+
+      \  const expectedBody = 'betapa kontolnya aws dkk dengan tutorial kontolnya itu';\r
+
+      \r
+
+      \  pm.expect(note).to.have.ownProperty('id');\r
+
+      \  pm.expect(note.id).to.equals(expectedId);\r
+
+      \r
+
+      \  pm.expect(note).to.have.ownProperty('title');\r
+
+      \  pm.expect(note.title).to.equals(expectedTitle);\r
+
+      \r
+
+      \  pm.expect(note).to.have.ownProperty('tags');\r
+
+      \  pm.expect(note.tags).to.eql(expectedTags);\r
+
+      \r
+
+      \  pm.expect(note).to.have.ownProperty('body');\r
+
+      \  pm.expect(note.body).to.equals(expectedBody);\r
+
+      });\r
+
+      \r\n"
+    language: text/javascript
+order: 3000

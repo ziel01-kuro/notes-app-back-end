@@ -1,0 +1,65 @@
+$kind: http-request
+url: "{{address}}/notes/{{noteId}}"
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \    \"title\": \"AWS TETEP KONMTOL\",\r
+
+    \    \"tags\": [\"Android\", \"Web\"],\r
+
+    \    \"body\": \"Isi dari Catatan A ADALAH AWS KINTOL\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('response status code should have 200 value', () => {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test('response Content-Type header should have application/json value', () => {
+        pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');
+      });
+
+      pm.test('response body should be an object', () => {
+        const responseJson = pm.response.json();
+        pm.expect(responseJson).to.be.an('object');
+      });
+
+      pm.test('response body should have correct property and value', () => {
+        const responseJson = pm.response.json();
+        pm.expect(responseJson).to.have.ownProperty('status');
+        pm.expect(responseJson.status).to.equals('success');
+        pm.expect(responseJson).to.have.ownProperty('message');
+        pm.expect(responseJson.message).to.equals('Catatan berhasil diperbaharui');
+      });
+
+      pm.test('when request the updated note', (done) => {
+        const noteId = pm.environment.get('noteId');
+        const address = pm.environment.get('address');
+        pm.sendRequest(`${address}/notes/${noteId}`, (error, response) => {
+          if (error) {
+            done(error);
+            return;
+          }
+          
+          const responseJson = response.json();
+          // Assuming the structure is { status: 'success', data: { note: { ... } } } 
+          // or similar based on typical API patterns.
+          const note = responseJson.data.note;
+
+          const expectedTitle = 'AWS TETEP KONMTOL';
+          const expectedTags = ['Android', 'Web'];
+          const expectedBody = 'Isi dari Catatan A ADALAH AWS KINTOL';
+
+          pm.expect(note.title).to.eql(expectedTitle);
+          pm.expect(note.tags).to.eql(expectedTags);
+          pm.expect(note.body).to.eql(expectedBody);
+          
+          done();
+        });
+      });
+    language: text/javascript
+order: 4000

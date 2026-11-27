@@ -1,0 +1,54 @@
+$kind: http-request
+url: "{{address}}/notes"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"title\": \"AWS KONTOL\",\r
+
+    \    \"tags\": [\"awskontol\", \"awsngentot\"],\r
+
+    \    \"body\": \"betapa kontolnya aws dkk dengan tutorial kontolnya itu\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code should have 201 value", () => {
+          pm.response.to.have.status(201);
+      });
+
+      pm.test("response Content-Type header should include application/json", () => {
+          pm.expect(pm.response.headers.get("Content-Type")).to.include("application/json");
+      });
+
+      pm.test("response body should be an object", function () {
+          var jsonData = pm.response.json();
+          pm.expect(jsonData).to.be.an('object');
+      });
+
+      pm.test('response body should have the correct property and value', () => {
+          const responseJson = pm.response.json();
+
+          pm.expect(responseJson).to.ownProperty('status');
+          pm.expect(responseJson.status).to.equal('success');
+
+          pm.expect(responseJson).to.ownProperty('message');
+          pm.expect(responseJson.message).to.equal('Catatan berhasil ditambahkan');
+
+          pm.expect(responseJson).to.ownProperty('data');
+          pm.expect(responseJson.data).to.be.an('object');
+      });
+
+      pm.test('response body data should have noteId property and not equal to empty', () => {
+          const responseJson = pm.response.json();
+          const { data } = responseJson;
+
+          pm.expect(data).to.ownProperty('noteId');
+          pm.expect(data.noteId).to.not.equals('');
+
+          pm.environment.set("noteId", data.noteId); // Set the noteId environment variable correctly
+      });
+    language: text/javascript
+order: 1000

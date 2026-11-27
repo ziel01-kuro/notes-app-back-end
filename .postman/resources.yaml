@@ -1,0 +1,9 @@
+workspace:
+  id: d6877722-cf74-4f09-91ae-390e3aba2830
+
+localResources:
+  specs:
+    - ../postman/specs/notes-api-test-colec/notes-api-test-colec.json
+resourceNameMappings:
+  specs:
+    - ../postman/specs/notes-api-test-colec/notes-api-test-colec.json: notes-api-test-colec
