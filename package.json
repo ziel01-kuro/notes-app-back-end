@@ -6,7 +6,8 @@
   "scripts": {
     "start:dev": "nodemon ./src/server.js",
     "start:prod": "NODE_ENV=production node ./src/server.js",
-    "lint": "eslint ./src"
+    "lint": "eslint ./src",
+    "migrate": "node-pg-migrate"
   },
   "keywords": [],
   "type": "module",
@@ -23,6 +24,7 @@
     "express": "^5.3.0",
     "joi": "^18.3.2",
     "nanoid": "^6.0.2",
+    "node-pg-migrate": "^9.0.0",
     "pg": "^8.23.1"
   }
 }
