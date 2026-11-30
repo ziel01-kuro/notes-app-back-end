@@ -23,7 +23,7 @@ export const getNotes = async (req, res) => {
     const { title } = req.validated;
     const notes = await NoteRepositories.getNotes(title);
 
-    return response(res, 200, 'Catatan sukses ditampilkan', notes);
+    return response(res, 200, 'Catatan sukses ditampilkan', { notes });
 };
 
 export const getNotesById = async (req, res, next) => {
