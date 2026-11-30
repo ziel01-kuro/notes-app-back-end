@@ -7,3 +7,14 @@ localResources:
 resourceNameMappings:
   specs:
     - ../postman/specs/notes-api-test-colec/notes-api-test-colec.json: notes-api-test-colec
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+cloudResources:
+  collections:
+    ../postman/collections/Notes API Testing: 6b0d7b32fc5456001a117f7f
+  specs:
+    ../postman/specs/notes-api-test-colec/notes-api-test-colec.json: 762d1311-e671-44e1-a3da-d4948b849259
+  globals:
+    ../postman/globals/workspace.globals.yaml: af66d788-8ae8-4d85-8c8c-b65daf5ef4e8
+  environments:
+    ../postman/environments/Notes API Test.environment.yaml: 59589086-a8d3549b-2334-4fb7-a3d7-e7ee3b3e1fd1
