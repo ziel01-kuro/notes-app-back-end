@@ -6,13 +6,13 @@
 workflows:
   syncSpecToCollection:
     - spec: ../postman/specs/notes-api-test-colec/notes-api-test-colec.json
-      collection: ../postman/collections/Notes API Test
+      collection: ../postman/collections/Notes API Testing
       options:
         syncExamples: false
         deleteOrphanedRequests: false
   syncCollectionToSpec:
     - spec: ../postman/specs/notes-api-test-colec/notes-api-test-colec.json
-      collection: ../postman/collections/Notes API Test
+      collection: ../postman/collections/Notes API Testing
       options:
         syncExamples: false
         deleteOrphanedRequests: false
