@@ -3,7 +3,9 @@ import { Pool } from "pg";
 
 class NoteRepositories {
     constructor() {
-        this.pool = new Pool();
+        this.pool = new Pool({
+            ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
+        });
     }
 
     async createNote({ title, body, tags }) {

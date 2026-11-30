@@ -7,7 +7,8 @@
     "start:dev": "nodemon ./src/server.js",
     "start:prod": "NODE_ENV=production node ./src/server.js",
     "lint": "eslint ./src",
-    "migrate": "node-pg-migrate"
+    "migrate": "node-pg-migrate",
+    "migrate:prod": "node-pg-migrate --no-reject-unauthorized"
   },
   "keywords": [],
   "type": "module",
