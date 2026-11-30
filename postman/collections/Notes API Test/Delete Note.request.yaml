@@ -68,9 +68,9 @@ scripts:
 
       \                const responseJson = response.json();\r
 
-      \                pm.expect(responseJson.status).to.equals('fail');\r
+      \                pm.expect(responseJson.status).to.equals('failed');\r
 
-      \                pm.expect(responseJson.message).to.equals('catatan tidak ditemukan');\r
+      \                pm.expect(responseJson.message).to.equals('Catatan tidak ditemukan');\r
 
       \            });\r
 
