@@ -3,13 +3,14 @@ import { createNote, getNotes, getNotesById, editNotesById, deleteNoteById } fro
 import validate from "../../../middlewares/validate.js";
 import { noteCreateSchema, noteQuerySchema, noteUpdateSchema } from "../validators/schema.js";
 import validateQuery from "../../../middlewares/validateQuery.js";
+import authenticateToken from "../../../middlewares/auth.js";
 
 const router = e.Router();
 
-router.post('/notes', validate(noteCreateSchema), createNote);
-router.get('/notes', validateQuery(noteQuerySchema), getNotes);
-router.get('/notes/:id', getNotesById);
-router.put('/notes/:id', validate(noteUpdateSchema), editNotesById);
-router.delete('/notes/:id', deleteNoteById);
+router.post('/notes', authenticateToken, validate(noteCreateSchema), createNote);
+router.get('/notes', authenticateToken, validateQuery(noteQuerySchema), getNotes);
+router.get('/notes/:id', authenticateToken, getNotesById);
+router.put('/notes/:id', authenticateToken, validate(noteUpdateSchema), editNotesById);
+router.delete('/notes/:id', authenticateToken, deleteNoteById);
 
 export default router;

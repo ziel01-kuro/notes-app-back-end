@@ -1,17 +1,9 @@
 $kind: http-request
-url: "{{address}}/notes/{{noteId}}"
+url: '{{address}}/notes/{{noteId}}'
 method: PUT
 body:
   type: json
-  content: "{\r
-
-    \    \"title\": \"AWS TETEP KONMTOL\",\r
-
-    \    \"tags\": [\"Android\", \"Web\"],\r
-
-    \    \"body\": \"Isi dari Catatan A ADALAH AWS KINTOL\"\r
-
-    }"
+  content: "{\r\n    \"title\": \"AWS TETEP KONMTOL\",\r\n    \"tags\": [\"Android\", \"Web\"],\r\n    \"body\": \"Isi dari Catatan A ADALAH AWS KINTOL\"\r\n}"
 scripts:
   - type: afterResponse
     code: |-
@@ -39,7 +31,11 @@ scripts:
       pm.test('when request the updated note', (done) => {
         const noteId = pm.environment.get('noteId');
         const address = pm.environment.get('address');
-        pm.sendRequest(`${address}/notes/${noteId}`, (error, response) => {
+        pm.sendRequest({
+          url: `${address}/notes/${noteId}`,
+          method: 'GET',
+          header: { Authorization: `Bearer ${pm.environment.get('accessToken')}` },
+        }, (error, response) => {
           if (error) {
             done(error);
             return;
@@ -63,3 +59,8 @@ scripts:
       });
     language: text/javascript
 order: 4000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'

@@ -1,0 +1,16 @@
+$kind: http-request
+url: '{{address}}/notes/{{noteId}}'
+method: DELETE
+body:
+  type: json
+  content: ''
+scripts:
+  - type: afterResponse
+    code: "pm.test('response status code should have 200 value', () => {\r\n   pm.response.to.have.status(200);\r\n});\r\n\r\npm.test('response Content-Type header should have application/json value', () => {\r\n   pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8')\r\n}); \r\n\r\npm.test('response body should be an object', () => {\r\n   const responseJson = pm.response.json();\r\n   pm.expect(responseJson).to.be.an('object');\r\n});\r\n\r\npm.test('response body should have correct property and value', () => {\r\n   const responseJson = pm.response.json();\r\n \r\n   pm.expect(responseJson).to.have.ownProperty('status');\r\n   pm.expect(responseJson.status).to.equals('success');\r\n   pm.expect(responseJson).to.have.ownProperty('message');\r\n   pm.expect(responseJson.message).to.equals('Catatan berhasil dihapus');\r\n}); \r\n\r\npm.test('when request the deleted note', () => {\r\n    const noteId = pm.environment.get(\"noteId\");\r\n    const address = pm.environment.get(\"address\"); \r\n    pm.sendRequest({ url: `${address}/notes/${noteId}`, method: 'GET', header: { Authorization: `Bearer ${pm.environment.get('accessToken')}` } }, (error, response) => {\r\n        if(!error) {\r\n            pm.test('the deleted note should not be found', () => {\r\n                pm.expect(response.code).to.equals(404);\r\n\r\n                const responseJson = response.json();\r\n                pm.expect(responseJson.status).to.equals('failed');\r\n                pm.expect(responseJson.message).to.equals('Catatan tidak ditemukan');\r\n            });\r\n        }\r\n    });\r\n});"
+    language: text/javascript
+order: 5000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'

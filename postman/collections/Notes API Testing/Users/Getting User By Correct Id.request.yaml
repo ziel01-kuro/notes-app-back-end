@@ -55,7 +55,7 @@ scripts:
 
       \    pm.expect(data).to.have.ownProperty('user');\r
 
-      \    pm.expect(data).to.be.an('object');\r
+      \    pm.expect(data.user).to.be.an('object');\r
 
       });\r
 
@@ -63,25 +63,21 @@ scripts:
 
       pm.test('user object should contain only id, username, and fullname with correct value', () => {\r
 
-      \    const { data } = pm.response.json();\r
+      \    const { data: { user } } = pm.response.json();\r
 
       \ \r
 
-      \    pm.expect(data).to.have.ownProperty('id');\r
+      \    pm.expect(user).to.have.ownProperty('id');\r
 
-      \    pm.expect(data.id).to.equals(pm.environment.get('currentUserId'));\r
+      \    pm.expect(user.id).to.equals(pm.environment.get('currentUserId'));\r
 
-      \    pm.expect(data).to.have.ownProperty('username');\r
+      \    pm.expect(user).to.have.ownProperty('username');\r
 
-      \    pm.expect(data.username).to.includes(pm.environment.get('newUsername'));\r
+      \    pm.expect(user.username).to.includes(pm.environment.get('newUsername'));\r
 
-      \    pm.expect(data).to.have.ownProperty('fullname');\r
+      \    pm.expect(user).to.have.ownProperty('fullname');\r
 
-      \    pm.expect(data.fullname).to.equals(pm.environment.get('newFullname'));\r
-
-      \    pm.expect(data).to.have.ownProperty('created_at');\r
-
-      \    pm.expect(data).to.have.ownProperty('updated_at');\r
+      \    pm.expect(user.fullname).to.equals(pm.environment.get('newFullname'));\r
 
       });"
     language: text/javascript

@@ -1,17 +1,9 @@
 $kind: http-request
-url: "{{address}}/notes"
+url: '{{address}}/notes'
 method: POST
 body:
   type: json
-  content: "{\r
-
-    \    \"title\": \"AWS KONTOL\",\r
-
-    \    \"tags\": [\"awskontol\", \"awsngentot\"],\r
-
-    \    \"body\": \"betapa kontolnya aws dkk dengan tutorial kontolnya itu\"\r
-
-    }"
+  content: "{\r\n    \"title\": \"AWS KONTOL\",\r\n    \"tags\": [\"awskontol\", \"awsngentot\"],\r\n    \"body\": \"betapa kontolnya aws dkk dengan tutorial kontolnya itu\"\r\n}"
 scripts:
   - type: afterResponse
     code: |-
@@ -52,3 +44,8 @@ scripts:
       });
     language: text/javascript
 order: 1000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'

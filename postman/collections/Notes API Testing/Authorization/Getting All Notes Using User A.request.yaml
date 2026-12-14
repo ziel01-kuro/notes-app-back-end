@@ -1,0 +1,52 @@
+$kind: http-request
+url: "{{address}}/notes"
+method: GET
+body:
+  type: json
+  content: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{accessTokenUserA}}"
+scripts:
+  - type: afterResponse
+    code: "pm.test('response status code 200', () => {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Response Content-Type header should have application/json
+      value\", () => {\r
+
+      \    pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql(\"applic\
+      ation/json; charset=utf-8\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Response body data should contain notes array with 1 item\", ()
+      => {\r
+
+      \    const responseJson = pm.response.json();\r
+
+      \    \r
+
+      \    pm.expect(responseJson).to.have.an('object');\r
+
+      \    pm.expect(responseJson).to.have.ownProperty('data');\r
+
+      \    pm.expect(responseJson.data).to.have.an('object');\r
+
+      \    pm.expect(responseJson.data).to.have.ownProperty('notes');\r
+
+      \    pm.expect(responseJson.data.notes).to.have.an('array');\r
+
+      \    pm.expect(responseJson.data.notes).to.have.lengthOf(1);\r
+
+      })"
+    language: text/javascript
+order: 2442

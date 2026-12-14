@@ -1,0 +1,40 @@
+$kind: http-request
+url: "{{address}}/authentications"
+method: DELETE
+body:
+  type: json
+  content: |-
+    {
+        "refreshToken": "invalid-refresh-token"
+    }
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('response status code should have 400 value', () => {
+         pm.response.to.have.status(400);
+      });
+
+      pm.test('response Content-Type header should have application/json value', () => {
+         pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');
+      });
+
+      pm.test('response body should be an object', () => {
+         const responseJson = pm.response.json();
+         pm.expect(responseJson).to.be.an('object');
+      });
+
+      pm.test('response body should have correct property and value', () => {
+         const responseJson = pm.response.json();
+
+         pm.expect(responseJson).to.have.ownProperty('status');
+         pm.expect(responseJson.status).to.equals('failed');
+         pm.expect(responseJson).to.have.ownProperty('message');
+         pm.expect(responseJson.message).to.equals('Refresh token tidak valid');
+      });
+    language: text/javascript
+order: 7000

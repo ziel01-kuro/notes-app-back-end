@@ -19,7 +19,7 @@ export const up = (pgm) => {
             unique: true,
             notNull: true,
         },
-        passowrd: {
+        password: {
             type: 'TEXT',
             notNull: true,
         },

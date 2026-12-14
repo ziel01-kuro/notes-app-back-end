@@ -95,7 +95,7 @@ scripts:
 
       \    pm.expect(responseJson).to.ownProperty('message');\r
 
-      \    pm.expect(responseJson.message).to.equals('Gagal menambahkan user. Username sudah digunakan.');\r
+      \    pm.expect(responseJson.message).to.equals('Gagal menambahkan user. Username sudah digunakan');\r
 
       });"
     language: text/javascript

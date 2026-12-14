@@ -1,0 +1,86 @@
+$kind: http-request
+url: "{{address}}/authentications"
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+        "refreshToken": "{{refreshToken}}"
+    }
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
+scripts:
+  - type: beforeRequest
+    code: |-
+      /* referensi: https://learning.postman.com/docs/writing-scripts/script-references/postman-sandbox-api-reference/#sending-requests-from-scripts */
+
+      // jika belum ada refresh token (mis. request dijalankan sendiri), login dulu untuk mendapatkannya
+      if (!pm.environment.get('refreshToken')) {
+         const postRequest = {
+            url: `${pm.environment.get('address')}/authentications`,
+            method: 'POST',
+            header: {
+               'Content-Type': 'application/json',
+            },
+            body: {
+               mode: 'raw',
+               raw: JSON.stringify({
+                  username: pm.environment.get('authUsername'),
+                  password: pm.environment.get('authPassword'),
+               }),
+            },
+         };
+
+         pm.sendRequest(postRequest, (error, response) => {
+            if (error) {
+               console.log(error);
+               return;
+            }
+
+            const { data } = response.json();
+            if (data) {
+               pm.environment.set('accessToken', data.accessToken);
+               pm.environment.set('refreshToken', data.refreshToken);
+            }
+         });
+      }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('response status code should have 200 value', () => {
+         pm.response.to.have.status(200);
+      });
+
+      pm.test('response Content-Type header should have application/json value', () => {
+         pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');
+      });
+
+      pm.test('response body should be an object', () => {
+         const responseJson = pm.response.json();
+         pm.expect(responseJson).to.be.an('object');
+      });
+
+      pm.test('response body should have correct property and value', () => {
+         const responseJson = pm.response.json();
+
+         pm.expect(responseJson).to.have.ownProperty('status');
+         pm.expect(responseJson.status).to.equals('success');
+         pm.expect(responseJson).to.have.ownProperty('message');
+         pm.expect(responseJson.message).to.equals('Access Token berhasil diperbarui');
+         pm.expect(responseJson).to.have.ownProperty('data');
+         pm.expect(responseJson.data).to.be.an('object');
+      });
+
+      pm.test('response body data should have accessToken property and not equal to empty', () => {
+         const { data } = pm.response.json();
+
+         pm.expect(data).to.have.ownProperty('accessToken');
+         pm.expect(data.accessToken).to.be.a('string').and.not.equals('');
+
+         pm.environment.set('accessToken', data.accessToken);
+      });
+    language: text/javascript
+order: 4000

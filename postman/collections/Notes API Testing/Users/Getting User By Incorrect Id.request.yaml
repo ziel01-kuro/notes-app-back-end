@@ -2,7 +2,7 @@ $kind: http-request
 url: "{{address}}/users/xxxx"
 method: GET
 scripts:
-  - type: beforeRequest
+  - type: afterResponse
     code: "pm.test('response status code should have 404 value', () => {\r
 
       \    pm.response.to.have.status(404);\r

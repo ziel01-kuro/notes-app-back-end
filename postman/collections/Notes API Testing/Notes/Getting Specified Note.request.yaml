@@ -1,0 +1,13 @@
+$kind: http-request
+url: ' {{address}}/notes/{{noteId}}'
+method: GET
+scripts:
+  - type: afterResponse
+    code: "pm.test('response status code should have 200 value', () => {\r\n  pm.response.to.have.status(200);\r\n}); \r\n\r\npm.test('response Content-Type header should have application/json value', () => {\r\n   pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r\n});\r\n\r\npm.test('response body should be an object', () => {\r\n  const responseJson = pm.response.json();\r\n  pm.expect(responseJson).to.be.an('object');\r\n});\r\n\r\npm.test('response body should have the correct property and value', () => {\r\n  const responseJson = pm.response.json();\r\n  pm.expect(responseJson).to.have.ownProperty('status');\r\n  pm.expect(responseJson.status).to.equals('success');\r\n  pm.expect(responseJson).to.have.ownProperty('data');\r\n  pm.expect(responseJson.data).to.be.an('object');\r\n});\r\n\r\npm.test('response body data should contain note object', () => {\r\n  const responseJson = pm.response.json();\r\n  const { data } = responseJson;\r\n  pm.expect(data).to.have.ownProperty('note');\r\n  pm.expect(data).to.be.an('object');\r\n});\r\n\r\npm.test('note object should contain correct value for id, title, body, and tags property', () => {\r\n  const responseJson = pm.response.json();\r\n  const { data: { note } } = responseJson;\r\n\r\n  const expectedId = pm.environment.get('noteId');\r\n  const expectedTitle = 'AWS KONTOL';\r\n  const expectedTags = ['awskontol', 'awsngentot'];\r\n  const expectedBody = 'betapa kontolnya aws dkk dengan tutorial kontolnya itu';\r\n\r\n  pm.expect(note).to.have.ownProperty('id');\r\n  pm.expect(note.id).to.equals(expectedId);\r\n\r\n  pm.expect(note).to.have.ownProperty('title');\r\n  pm.expect(note.title).to.equals(expectedTitle);\r\n\r\n  pm.expect(note).to.have.ownProperty('tags');\r\n  pm.expect(note.tags).to.eql(expectedTags);\r\n\r\n  pm.expect(note).to.have.ownProperty('body');\r\n  pm.expect(note.body).to.equals(expectedBody);\r\n});\r\n\r\n"
+    language: text/javascript
+order: 3000
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'

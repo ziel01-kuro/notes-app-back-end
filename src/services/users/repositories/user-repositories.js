@@ -34,11 +34,34 @@ class UserRepositories {
 
     async getUserById(id) {
         const query = {
-            text: 'SELECT * FROM users WHERE id = $1',
+            text: 'SELECT id, username, fullname FROM users WHERE id = $1',
             values: [id],
         };
 
         const result = await this._pool.query(query);
         return result.rows[0];
     }
+
+    async verifyUserCredential(username, password) {
+        const query = {
+            text: 'SELECT id, password FROM users WHERE username = $1',
+            values: [username],
+        };
+
+        const user = await this._pool.query(query);
+        if (!user.rows.length) {
+            return null;
+        }
+
+        const { id, password: hashedPassword } = user.rows[0];
+        const isPasswordNatch = await bcrypt.compare(password, hashedPassword);
+
+        if (!isPasswordNatch) {
+            return null;
+        }
+
+        return id;
+    }
 }
+
+export default new UserRepositories();

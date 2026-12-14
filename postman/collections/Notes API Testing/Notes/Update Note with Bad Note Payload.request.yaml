@@ -1,0 +1,19 @@
+$kind: http-request
+url: '{{address}}/notes/{{noteId}}'
+method: PUT
+body:
+  type: json
+  content: '{{currentBadNotePayload}}'
+scripts:
+  - type: beforeRequest
+    code: "let badNotePayloads = pm.environment.get('badNotePayloads');  // ini akan bertipe Array\r\n \r\nif (!badNotePayloads || badNotePayloads.length === 0) {\r\n  // inisialisasi dengan sejumlah note yang tidak sesuai\r\n  badNotePayloads = [\r\n   { tags: [\"Android\", \"Web\"], body: \"Isi dari catatan A\" },\r\n   { title: 1, tags: [\"Android\", \"Web\"], body: \"Isi dari catatan A\" },\r\n   { title: \"Catatan A\", body: \"Isi dari catatan A\" },\r\n   { title: \"Catatan A\", tags: [1, \"2\"], body: \"Isi dari catatan A\" },\r\n   { title: \"Catatan A\", tags: [\"Android\", \"Web\"] },\r\n   { title: \"Catatan A\", tags: [\"Android\", \"Web\"], body: true }\r\n ]\r\n}\r\n \r\nconst currentBadNotePayload = badNotePayloads.shift();  // hapus index 0, geser sisanya\r\npm.environment.set('currentBadNotePayload', JSON.stringify(currentBadNotePayload));\r\npm.environment.set('badNotePayloads', badNotePayloads);"
+    language: text/javascript
+  - type: afterResponse
+    code: "pm.test('response status code should have 400 value', () => {\r\n  pm.response.to.have.status(400);\r\n});\r\n \r\npm.test('response Content-Type header should have application/json; charset=utf-8 value', () => {\r\n  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r\n});\r\n \r\npm.test('response body should be an object', () => {\r\n  const responseJson = pm.response.json();\r\n  pm.expect(responseJson).to.be.an('object');\r\n});\r\n \r\npm.test('response body object should have correct property and value', () => {\r\n  const responseJson = pm.response.json();\r\n  pm.expect(responseJson).to.haveOwnProperty('status');\r\n  pm.expect(responseJson.status).to.equals('failed');\r\n  pm.expect(responseJson).to.haveOwnProperty('message');\r\n  pm.expect(responseJson.message).to.be.ok;\r\n});\r\n \r\nconst repeatRequestUntilDatasetEmpty = () => {\r\n  const badNotePayloads = pm.environment.get('badNotePayloads');\r\n \r\n  if(badNotePayloads && badNotePayloads.length > 0) {\r\n   postman.setNextRequest('Update Note with Bad Note Payload');\r\n  }\r\n}\r\n \r\nrepeatRequestUntilDatasetEmpty();"
+    language: text/javascript
+order: 4971
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{accessToken}}'
