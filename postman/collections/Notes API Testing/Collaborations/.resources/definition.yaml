@@ -1,0 +1,103 @@
+$kind: collection
+scripts:
+  - type: http:beforeRequest
+    code: |-
+      // Membuat Owner User
+      const createOwnerUserRequest = {
+          url: 'http://localhost:3000/users',
+          method: 'POST',
+          header: {
+              'Content-Type' : 'application/json'
+          },
+          body: {
+              mode: 'raw',
+              raw: JSON.stringify({
+                  username: 'user_owner',
+                  password: 'secret',
+                  fullname: 'Owner'
+              }),
+          },
+      };
+
+      pm.sendRequest(createOwnerUserRequest, (error, response) => {
+          console.log(error ? error : response);
+
+          // Setelah terdaftar, login dengan user_owner
+          const loginUserOwner = {
+              url: 'http://localhost:3000/authentications',
+              method: 'POST',
+              header: {
+                  'Content-Type' : 'application/json'
+              },
+              body: {
+                  mode: 'raw',
+                  raw: JSON.stringify({
+                      username: 'user_owner',
+                      password: 'secret'
+                  }),
+              },
+          };
+
+          pm.sendRequest(loginUserOwner, (error, response) => {
+              if (!error) {
+                  // memasukkan access token Owner User ke environment variabel
+                  const { data: { accessToken} } = response.json();
+                  pm.environment.set('ownerAccessToken', accessToken);
+              }
+          });
+      });
+
+
+      // Membuat Collaborator user
+      const createColabUserRequest = {
+          url: 'http://localhost:3000/users',
+          method: 'POST',
+          header: {
+              'Content-Type' : 'application/json'
+          },
+          body: {
+              mode: 'raw',
+              raw: JSON.stringify({
+                  username: 'user_colab',
+                  password: 'secret',
+                  fullname: 'Collaborator'
+              }),
+          },
+      }
+
+      pm.sendRequest(createColabUserRequest, (error, response) => {
+          console.log(error ? error : response);
+
+          if (!error) {
+              if (response.code === 201) {
+                  // memasukkan id collaborator user ke environment variabel
+                  const { data: { id: userId } } = response.json();
+                  pm.environment.set('colabUserId', userId);
+              }
+          }
+
+          // Setelah terdaftar, login dengan user_colab
+          const loginColabUser = {
+              url: 'http://localhost:3000/authentications',
+              method: 'POST',
+              header: {
+                  'Content-Type' : 'application/json'
+              },
+              body: {
+                  mode: 'raw',
+                  raw: JSON.stringify({
+                      username: 'user_colab',
+                      password: 'secret',
+                  }),
+              },
+          }
+
+          pm.sendRequest(loginColabUser, (error, response) => {
+              if (!error) {
+                  const { data: { accessToken } } = response.json();
+                  pm.environment.set('colabAccessToken', accessToken);
+              }
+          });
+      });
+    language: text/javascript
+order: 3000

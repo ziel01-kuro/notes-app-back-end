@@ -1,0 +1,53 @@
+$kind: http-request
+url: "{{address}}/collaborations"
+method: DELETE
+body:
+  type: json
+  content: "{\r
+
+    \    \"noteId\": \"{{ownerNoteId}}\",\r
+
+    \    \"userId\": \"{{colabUserId}}\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{ownerAccessToken}}"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 200\", () => {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      pm.test('response Content-Type header should have application/json value', () => {\r
+
+      \  pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Response body should contain correct value\", () => {\r
+
+      \    const responseJson = pm.response.json();\r
+
+      \r
+
+      \    pm.expect(responseJson).to.be.an('object');\r
+
+      \    pm.expect(responseJson).to.have.ownProperty('status');\r
+
+      \    pm.expect(responseJson.status).to.equals('success');\r
+
+      \    pm.expect(responseJson).to.have.ownProperty('message');\r
+
+      \    pm.expect(responseJson.message).to.equals('Kolaborasi berhasil dihapus');\r
+
+      })\r\n"
+    language: text/javascript
+order: 5000

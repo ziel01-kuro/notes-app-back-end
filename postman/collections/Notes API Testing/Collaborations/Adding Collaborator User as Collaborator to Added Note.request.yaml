@@ -1,0 +1,38 @@
+$kind: http-request
+url: "{{address}}/collaborations"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"noteId\": \"{{ownerNoteId}}\",\r
+
+    \    \"userId\": \"{{colabUserId}}\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{ownerAccessToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 201", () => {
+          pm.response.to.have.status(201);
+      })
+
+      pm.test("Response Content-Type header should have application/json value", () => {
+          pm.expect(pm.response.headers.get("Content-Type")).to.equal("application/json; charset=utf-8");
+      });
+
+      pm.test("Response body data should have colabId", () => {
+              const responseJson = pm.response.json();
+
+          pm.expect(responseJson).to.be.an("object");
+          pm.expect(responseJson).to.have.ownProperty("data"); 
+          pm.expect(responseJson.data).to.be.an("object");
+          pm.expect(responseJson.data).to.have.ownProperty("colabId");
+          pm.expect(responseJson.data.colabId).to.be.a("string");
+      })
+    language: text/javascript
+order: 2000

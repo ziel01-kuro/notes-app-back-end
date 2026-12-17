@@ -1,0 +1,43 @@
+$kind: http-request
+url: "{{address}}/notes"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"title\": \"Catatan A\",\r
+
+    \    \"tags\": [\"Android\", \"Web\"],\r
+
+    \    \"body\": \"Isi dari catatan A\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{ownerAccessToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status Code must be 201", () => {
+          pm.response.to.have.status(201);
+      });
+
+      pm.test("Response Content-Type header should have application/json value", () => {
+          pm.expect(pm.response.headers.get("Content-Type")).to.equal("application/json; charset=utf-8");
+      });
+
+      pm.test("response body data should contains note id", () => {
+          const responseJson = pm.response.json();
+
+          pm.expect(responseJson).to.be.an("object");
+          pm.expect(responseJson).to.have.ownProperty("data"); 
+          pm.expect(responseJson.data).to.be.an("object");
+          pm.expect(responseJson.data).to.have.ownProperty("noteId");
+          pm.expect(responseJson.data.noteId).to.be.a("string");
+
+          // memasukkan noteId ke dalam environment variable
+          pm.environment.set("ownerNoteId", responseJson.data.noteId);
+      })
+    language: text/javascript
+order: 1000

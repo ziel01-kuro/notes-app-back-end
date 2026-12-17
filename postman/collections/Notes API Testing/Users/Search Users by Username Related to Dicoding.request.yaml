@@ -1,0 +1,98 @@
+$kind: http-request
+url: "{{address}}/users?username=dicoding"
+method: GET
+queryParams:
+  username: dicoding
+scripts:
+  - type: beforeRequest
+    code: |-
+      // menambahkan user dengan username "dicoding"
+      const addDicodingUserRequest = {
+          method: 'POST',
+          url: 'http://localhost:3000/users',
+          header: {
+              'Content-Type': 'application/json'
+          },
+          body: {
+              mode: 'raw',
+              raw: JSON.stringify({
+                  username: 'dicoding',
+                  password:  pm.environment.get('newPassword'),
+                  fullname: 'Dicoding',
+              })
+          }
+      }
+
+      pm.sendRequest(addDicodingUserRequest, (error, response) => {
+          console.log(error ? error : response);
+      });
+
+      // menambahkan user dengan username "dicoding_indonesia"
+      const addDicodingIndonesiaUserRequest = {
+          method: 'POST',
+          url: 'http://localhost:3000/users',
+          header: {
+              'Content-Type': 'application/json'
+          },
+          body: {
+              mode: 'raw',
+              raw: JSON.stringify({
+                  username: 'dicoding_indonesia',
+                  password:  pm.environment.get('newPassword'),
+                  fullname: 'Dicoding INDONESIA',
+              })
+          }
+      }
+
+      pm.sendRequest(addDicodingIndonesiaUserRequest, (error, response) => {
+          console.log(error ? error : response);
+      })
+    language: text/javascript
+  - type: afterResponse
+    code: |+
+      pm.test('status code should be 200', () => {
+          pm.response.to.have.status(200)
+      });
+
+      pm.test('response Content-Type header should have application/json value', () => {
+          pm.expect(pm.response.headers.get('Content-Type')).to.equals('application/json; charset=utf-8');
+      })
+
+      pm.test('response body should be an object', () => {
+          pm.expect(pm.response.json()).to.be.an('object')
+      });
+
+      pm.test('response body should have correct property and value', () => {
+          const responseJson = pm.response.json();
+
+          pm.expect(responseJson).to.have.ownProperty('status');
+          pm.expect(responseJson.status).to.equals('success');
+          pm.expect(responseJson).to.have.ownProperty('data');
+          pm.expect(responseJson.data).to.be.an('object');
+      });
+
+      pm.test('response body data should contain users array', () => {
+          const { data } = pm.response.json();
+
+          pm.expect(data).to.have.ownProperty('users');
+          pm.expect(data.users).to.be.an('array');
+      });
+
+      pm.test('the array users should contain 2 user object related to dicoding username', () => {
+          const { data: { users } } = pm.response.json();
+
+          pm.expect(users).to.have.lengthOf(2);
+
+          users.forEach((user) => {
+              pm.expect(user).to.be.an('object');
+              pm.expect(user).to.have.ownProperty('username');
+              pm.expect(user).to.have.ownProperty('id');
+              pm.expect(user).to.have.ownProperty('fullname');
+              pm.expect(user.username).to.include('dicoding');
+          })
+      })
+
+
+
+    language: text/javascript
+order: 11000
